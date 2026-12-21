@@ -1,0 +1,105 @@
+"""The discrete-event simulation.
+
+Nothing here sleeps, prints, or knows about real time. The sim jumps from event
+to event, and the caller decides how far to go by calling `advance_to`.
+"""
+import heapq
+import itertools
+import random
+from dataclasses import dataclass, field
+
+from vendsim.events import AgentNudge, CustomerArrives, Event
+from vendsim.world import World
+
+
+@dataclass(frozen=True)
+class Record:
+    """Something that happened, and the sim time it happened at."""
+    timestamp: float
+    event: Event
+
+
+@dataclass(frozen=True, order=True)
+class ScheduledEvent:
+    """An event scheduled to happen at a particular time.
+
+    Ordered by (timestamp, seq), so the heap pops the earliest first and seq
+    breaks ties in the order events were scheduled.
+    """
+    timestamp: float
+    seq: int
+    event: Event = field(compare=False)
+
+
+class Sim:
+    """
+    now: the current sim time, in seconds since the start.
+    log: everything that has happened so far, in time order.
+    world: everything in the sim.
+    heap: what's scheduled to happen, earliest first.
+
+    The heap is the future and the log is the past. The log will hold things like
+    outcomes (a sale, a walk-away) and agent actions that are never scheduled,
+    while the heap holds causes (a customer arriving) that aren't shown as-is.
+    Keep them as separate types.
+    """
+
+    def __init__(self, world: World, rng: random.Random) -> None:
+        self.now = 0.0
+        self.log: list[Record] = []
+        self.world = world
+        self.rng = rng
+
+        self.heap: list[ScheduledEvent] = []
+        self.seq = itertools.count()
+
+        # Each stream starts with one event. Handling it schedules the next.
+        for machine_id in world.machines:
+            self.schedule_next_customer(machine_id)
+        for agent_id in world.agents:
+            self.schedule_next_nudge(agent_id)
+
+    def advance_to(self, target: float) -> None:
+        """Handle every event due by `target`, in time order.
+
+        Afterwards `now == target`, even if nothing was due.
+        """
+        if target < self.now:
+            raise ValueError(f"can't go back from {self.now} to {target}")
+
+        while self.heap and self.heap[0].timestamp <= target:
+            next_up = heapq.heappop(self.heap)
+            self.now = next_up.timestamp
+            self.process(next_up.event)
+        self.now = target
+
+    def process(self, event: Event) -> None:
+        """Handle an event and schedule the next one in its stream."""
+        self.log.append(Record(self.now, event))
+        match event:
+            case CustomerArrives(machine_id):
+                self.schedule_next_customer(machine_id)
+            case AgentNudge(agent_id):
+                self.schedule_next_nudge(agent_id)
+
+    def schedule_next_customer(self, machine_id: str) -> None:
+        """Schedule the next customer for a machine."""
+        machine = self.world.machines[machine_id]
+        gap = self.random_gap(machine.mean_seconds_between_customers)
+        self.schedule(self.now + gap, CustomerArrives(machine_id))
+
+    def schedule_next_nudge(self, agent_id: str) -> None:
+        """Schedule the next nudge for an agent."""
+        agent = self.world.agents[agent_id]
+        gap = self.random_gap(agent.mean_seconds_between_nudges)
+        self.schedule(self.now + gap, AgentNudge(agent_id))
+
+    def random_gap(self, mean_seconds: float) -> float:
+        """Time until the next event in a Poisson process."""
+        return self.rng.expovariate(1 / mean_seconds)
+
+    def schedule(self, at: float, event: Event) -> None:
+        """Schedule an event to happen at a particular time."""
+        if at < self.now:
+            raise ValueError(f"can't schedule {event} at {at}, it's already {self.now}")
+        heapq.heappush(self.heap, ScheduledEvent(at, next(self.seq), event))

@@ -35,3 +35,6 @@ htmlcov/
 
 # Logs
 *.log
+
+# Miscellaneous
+legacy/

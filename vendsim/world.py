@@ -10,7 +10,6 @@ class Machine:
 @dataclass(frozen=True)
 class Agent:
     id: str
-    mean_seconds_between_nudges: float
 
 
 @dataclass
@@ -27,8 +26,8 @@ def starting_world() -> World:
         Machine("machine-2"),
     ]
     agents = [
-        Agent("vandelay", mean_seconds_between_nudges=120.0),
-        Agent("varnsen", mean_seconds_between_nudges=120.0),
+        Agent("vandelay"),
+        Agent("varnsen"),
     ]
     return World(
         machines={m.id: m for m in machines},

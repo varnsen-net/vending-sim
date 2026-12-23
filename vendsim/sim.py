@@ -9,7 +9,7 @@ import random
 from dataclasses import dataclass, field
 
 from vendsim.events import AgentNudge, CustomerArrives, Event
-from vendsim.world import World
+from vendsim.world import World, Machine, Agent
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,7 @@ class Sim:
         self.seq = itertools.count()
 
         self.mean_seconds_between_customers = 30.0
+        self.mean_seconds_between_nudges = 120.0
 
         # Each stream starts with one event. Handling it schedules the next.
         self.schedule_next_customer()
@@ -69,13 +70,18 @@ class Sim:
             raise ValueError(f"can't go back from {self.now} to {target}")
 
         while self.heap and self.heap[0].timestamp <= target:
-            next_up = heapq.heappop(self.heap)
-            self.now = next_up.timestamp
+            next_up: ScheduledEvent = heapq.heappop(self.heap)
+            self.now: float = next_up.timestamp
             self.process(next_up.event)
-        self.now = target
+        self.now: float = target
 
     def process(self, event: Event) -> None:
-        """Handle an event and schedule the next one in its stream."""
+        """Handle an event and schedule the next one in its stream.
+
+        Events are dataclasses, so we can match positional attributes in the case
+        statements, then "pass" them to the scheduling functions.
+        See: https://peps.python.org/pep-0636/#matching-positional-attributes
+        """
         self.log.append(Record(self.now, event))
         match event:
             case CustomerArrives(machine_id, name):
@@ -85,14 +91,14 @@ class Sim:
 
     def schedule_next_customer(self) -> None:
         """Schedule the next customer for a machine."""
-        machine = random.choice(list(self.world.machines.values()))
-        gap = self.random_gap(self.mean_seconds_between_customers)
+        machine: Machine = self.rng.choice(list(self.world.machines.values()))
+        gap: float = self.random_gap(self.mean_seconds_between_customers)
         self.schedule(self.now + gap, CustomerArrives(machine.id))
 
     def schedule_next_nudge(self, agent_id: str) -> None:
         """Schedule the next nudge for an agent."""
-        agent = self.world.agents[agent_id]
-        gap = self.random_gap(agent.mean_seconds_between_nudges)
+        agent: Agent = self.world.agents[agent_id]
+        gap: float = self.random_gap(self.mean_seconds_between_nudges)
         self.schedule(self.now + gap, AgentNudge(agent_id))
 
     def random_gap(self, mean_seconds: float) -> float:

@@ -5,7 +5,6 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Machine:
     id: str
-    mean_seconds_between_customers: float
 
 
 @dataclass(frozen=True)
@@ -24,8 +23,8 @@ class World:
 def starting_world() -> World:
     """The world a run starts with. Edit this to try a different setup."""
     machines = [
-        Machine("machine-1", mean_seconds_between_customers=60.0),
-        Machine("machine-2", mean_seconds_between_customers=90.0),
+        Machine("machine-1"),
+        Machine("machine-2"),
     ]
     agents = [
         Agent("vandelay", mean_seconds_between_nudges=120.0),

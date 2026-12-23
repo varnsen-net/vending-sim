@@ -53,9 +53,10 @@ class Sim:
         self.heap: list[ScheduledEvent] = []
         self.seq = itertools.count()
 
+        self.mean_seconds_between_customers = 30.0
+
         # Each stream starts with one event. Handling it schedules the next.
-        for machine_id in world.machines:
-            self.schedule_next_customer(machine_id)
+        self.schedule_next_customer()
         for agent_id in world.agents:
             self.schedule_next_nudge(agent_id)
 
@@ -77,16 +78,16 @@ class Sim:
         """Handle an event and schedule the next one in its stream."""
         self.log.append(Record(self.now, event))
         match event:
-            case CustomerArrives(machine_id):
-                self.schedule_next_customer(machine_id)
+            case CustomerArrives(machine_id, name):
+                self.schedule_next_customer()
             case AgentNudge(agent_id):
                 self.schedule_next_nudge(agent_id)
 
-    def schedule_next_customer(self, machine_id: str) -> None:
+    def schedule_next_customer(self) -> None:
         """Schedule the next customer for a machine."""
-        machine = self.world.machines[machine_id]
-        gap = self.random_gap(machine.mean_seconds_between_customers)
-        self.schedule(self.now + gap, CustomerArrives(machine_id))
+        machine = random.choice(list(self.world.machines.values()))
+        gap = self.random_gap(self.mean_seconds_between_customers)
+        self.schedule(self.now + gap, CustomerArrives(machine.id))
 
     def schedule_next_nudge(self, agent_id: str) -> None:
         """Schedule the next nudge for an agent."""

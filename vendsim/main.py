@@ -12,9 +12,9 @@ async def main(config: Config, world: World) -> None:
     """Runs the simulation.
 
     All this loop does is advance the simulation to wall time. The advance_to
-    method will run all events that are scheduled to happen before that time, then
-    update the simulation state. Then it will print any new records added to the log
-    since the last advance_to. Finally, it will wait for the next wall clock tick.
+    method runs all events that are scheduled to happen before that time, then
+    updates the simulation state. Then it prints any new records added to the log
+    since the last advance_to. Finally, it waits for the next wall clock tick.
     """
     sim = Sim(world, random.Random(config.seed))
     clock = WallClock(config.speed, config.tick)

@@ -8,8 +8,8 @@ from vendsim.sim import Record
 def describe(record: Record) -> str:
     """Describes a record in the simulation log."""
     match record.event:
-        case CustomerArrives(machine_id):
-            what = f"customer arrives at {machine_id}"
+        case CustomerArrives(machine_id, name):
+            what = f"{name} arrives at {machine_id}"
         case AgentNudge(agent_id):
             what = f"{agent_id} gets nudged"
         case _:

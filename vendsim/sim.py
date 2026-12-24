@@ -91,13 +91,13 @@ class Sim:
 
     def schedule_next_customer(self) -> None:
         """Schedule the next customer for a machine."""
+        name: str = self.rng.choice(list(self.world.customer_names))
         machine: Machine = self.rng.choice(list(self.world.machines.values()))
         gap: float = self.random_gap(self.mean_seconds_between_customers)
-        self.schedule(self.now + gap, CustomerArrives(machine.id))
+        self.schedule(self.now + gap, CustomerArrives(machine.id, name))
 
     def schedule_next_nudge(self, agent_id: str) -> None:
         """Schedule the next nudge for an agent."""
-        agent: Agent = self.world.agents[agent_id]
         gap: float = self.random_gap(self.mean_seconds_between_nudges)
         self.schedule(self.now + gap, AgentNudge(agent_id))
 

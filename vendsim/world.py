@@ -18,6 +18,8 @@ class World:
     machines: dict[str, Machine]
     agents: dict[str, Agent]
 
+    customer_names: tuple[str, ...] = ("Alice", "Bob", "Charlie", "David", "Eve")
+
 
 def starting_world() -> World:
     """The world a run starts with. Edit this to try a different setup."""

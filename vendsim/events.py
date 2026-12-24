@@ -12,7 +12,7 @@ def random_name() -> str:
 @dataclass(frozen=True)
 class CustomerArrives:
     machine_id: str
-    name: str = field(default_factory=random_name)
+    name: str
 
 
 @dataclass(frozen=True)

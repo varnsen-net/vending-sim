@@ -38,10 +38,10 @@ class Sim:
     world: everything in the sim.
     heap: what's scheduled to happen, earliest first.
 
-    The heap is the future and the log is the past. The log will hold things like
-    outcomes (a sale, a walk-away) and agent actions that are never scheduled,
-    while the heap holds causes (a customer arriving) that aren't shown as-is.
-    Keep them as separate types.
+    An event is something that happens. It doesn't know when. The sim keeps track
+    of that: `schedule` puts an event in the heap to happen later, and `record`
+    logs an event as happening now. Every event gets recorded, but not every event
+    has to be scheduled first.
     """
 
     def __init__(self, world: World, rng: random.Random) -> None:
@@ -82,12 +82,16 @@ class Sim:
         statements, then "pass" them to the scheduling functions.
         See: https://peps.python.org/pep-0636/#matching-positional-attributes
         """
-        self.log.append(Record(self.now, event))
+        self.record(event)
         match event:
             case CustomerArrives(machine_id, name):
                 self.schedule_next_customer()
             case AgentNudge(agent_id):
                 self.schedule_next_nudge(agent_id)
+
+    def record(self, event: Event) -> None:
+        """Log an event as happening now."""
+        self.log.append(Record(self.now, event))
 
     def schedule_next_customer(self) -> None:
         """Schedule the next customer for a machine."""

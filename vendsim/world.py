@@ -18,7 +18,7 @@ class World:
     machines: dict[str, Machine]
     agents: dict[str, Agent]
 
-    customer_names: tuple[str, ...] = ("Alice", "Bob", "Charlie", "David", "Eve")
+    customer_names: tuple[str, ...] = ("Alice", "Bob", "Charlie", "Dina", "Eve")
 
 
 def starting_world() -> World:

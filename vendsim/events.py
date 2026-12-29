@@ -8,11 +8,35 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class CustomerArrives:
-    machine_id: str
     name: str
 
     def describe(self) -> str:
-        return f"{self.name} arrives at {self.machine_id}"
+        return f"{self.name} arrives"
+
+
+@dataclass(frozen=True)
+class CustomerBuys:
+    name: str
+    item: str
+    cost: int
+    owner_name: str
+    new_balance: int
+
+    def describe(self) -> str:
+        return (
+            f"{self.name} buys {self.item} "
+            f"for ${self.cost/100:.2f} "
+            f"from {self.owner_name}. "
+            f"New balance: ${self.new_balance/100:.2f}"
+        )
+
+
+@dataclass(frozen=True)
+class CustomerWalksAway:
+    name: str
+
+    def describe(self) -> str:
+        return f"{self.name} walks away"
 
 
 @dataclass(frozen=True)
@@ -23,4 +47,4 @@ class AgentNudge:
         return f"{self.agent_id} gets nudged"
 
 
-type Event = CustomerArrives | AgentNudge
+type Event = CustomerArrives | CustomerBuys | CustomerWalksAway | AgentNudge

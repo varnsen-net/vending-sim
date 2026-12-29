@@ -8,8 +8,15 @@ import itertools
 import random
 from dataclasses import dataclass, field
 
-from vendsim.events import AgentNudge, CustomerArrives, Event
-from vendsim.world import World, Machine, Agent
+from vendsim.demand import choose_slot
+from vendsim.events import (
+    AgentNudge,
+    CustomerArrives,
+    CustomerBuys,
+    CustomerWalksAway,
+    Event
+)
+from vendsim.world import Owner, Product, Slot, World
 
 
 @dataclass(frozen=True)
@@ -58,8 +65,8 @@ class Sim:
 
         # Each stream starts with one event. Handling it schedules the next.
         self.schedule_next_customer()
-        for agent_id in world.agents:
-            self.schedule_next_nudge(agent_id)
+        for id in world.owners:
+            self.schedule_next_nudge(id)
 
     def advance_to(self, target: float) -> None:
         """Handle every event due by `target`, in time order.
@@ -71,9 +78,9 @@ class Sim:
 
         while self.heap and self.heap[0].timestamp <= target:
             next_up: ScheduledEvent = heapq.heappop(self.heap)
-            self.now: float = next_up.timestamp
+            self.now = next_up.timestamp
             self.process(next_up.event)
-        self.now: float = target
+        self.now = target
 
     def process(self, event: Event) -> None:
         """Handle an event and schedule the next one in its stream.
@@ -82,23 +89,43 @@ class Sim:
         statements, then "pass" them to the scheduling functions.
         See: https://peps.python.org/pep-0636/#matching-positional-attributes
         """
-        self.record(event)
         match event:
-            case CustomerArrives(machine_id, name):
+            case CustomerArrives(name):
+                transaction: CustomerBuys | CustomerWalksAway = self.do_business(name)
+                self.record(transaction)
                 self.schedule_next_customer()
             case AgentNudge(agent_id):
+                self.record(event)
                 self.schedule_next_nudge(agent_id)
+
+    def do_business(self, name: str) -> CustomerBuys | CustomerWalksAway:
+        """Let a customer buy one item or walk away, and update the world to match."""
+        in_stock: list[Slot] = [s for s in self.world.slots.values() if s.stock > 0]
+        slot: Slot | None = choose_slot(in_stock, self.rng)
+        if slot is None:
+            return CustomerWalksAway(name)
+
+        owner: Owner = self.world.owners[slot.owner_id]
+        product: Product = self.world.products[slot.product_id]
+        slot.stock -= 1
+        owner.balance_cents += slot.price_cents
+        return CustomerBuys(
+            name=name,
+            item=product.name,
+            cost=slot.price_cents,
+            owner_name=owner.id,
+            new_balance=owner.balance_cents,
+        )
 
     def record(self, event: Event) -> None:
         """Log an event as happening now."""
         self.log.append(Record(self.now, event))
 
     def schedule_next_customer(self) -> None:
-        """Schedule the next customer for a machine."""
+        """Schedule the next customer to arrive."""
         name: str = self.rng.choice(list(self.world.customer_names))
-        machine: Machine = self.rng.choice(list(self.world.machines.values()))
         gap: float = self.random_gap(self.mean_seconds_between_customers)
-        self.schedule(self.now + gap, CustomerArrives(machine.id, name))
+        self.schedule(self.now + gap, CustomerArrives(name))
 
     def schedule_next_nudge(self, agent_id: str) -> None:
         """Schedule the next nudge for an agent."""

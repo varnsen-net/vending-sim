@@ -11,12 +11,11 @@ class Product:
 
 @dataclass
 class Slot:
-    """One slot's offering for one product. Price and stock change over time."""
+    """One slot's offering for one product. Price can change over time."""
     id: str
     owner_id: str
     product_id: str
     price_cents: int
-    stock: int
 
 
 @dataclass
@@ -44,10 +43,10 @@ def starting_world() -> World:
         Product("candy-bar", "Candy bar"),
     ]
     slots = [
-        Slot("slot-1", owner_id="Kel Varnsen", product_id="cola", price_cents=185, stock=10),
-        Slot("slot-2", owner_id="Kel Varnsen", product_id="candy-bar", price_cents=150, stock=10),
-        Slot("slot-3", owner_id="Art Vandelay", product_id="cola", price_cents=200, stock=10),
-        Slot("slot-4", owner_id="Art Vandelay", product_id="chips", price_cents=175, stock=10),
+        Slot("slot-1", owner_id="Kel Varnsen", product_id="cola", price_cents=185),
+        Slot("slot-2", owner_id="Kel Varnsen", product_id="candy-bar", price_cents=150),
+        Slot("slot-3", owner_id="Art Vandelay", product_id="cola", price_cents=200),
+        Slot("slot-4", owner_id="Art Vandelay", product_id="chips", price_cents=175),
     ]
     owners = [
         Owner("Kel Varnsen", balance_cents=0),

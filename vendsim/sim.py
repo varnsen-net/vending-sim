@@ -100,14 +100,12 @@ class Sim:
 
     def do_business(self, name: str) -> CustomerBuys | CustomerWalksAway:
         """Let a customer buy one item or walk away, and update the world to match."""
-        in_stock: list[Slot] = [s for s in self.world.slots.values() if s.stock > 0]
-        slot: Slot | None = choose_slot(in_stock, self.rng)
+        slot: Slot | None = choose_slot(self.world.slots.values(), self.rng)
         if slot is None:
             return CustomerWalksAway(name)
 
         owner: Owner = self.world.owners[slot.owner_id]
         product: Product = self.world.products[slot.product_id]
-        slot.stock -= 1
         owner.balance_cents += slot.price_cents
         return CustomerBuys(
             name=name,

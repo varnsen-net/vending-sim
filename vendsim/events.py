@@ -47,4 +47,12 @@ class AgentNudge:
         return f"{self.agent_id} gets nudged"
 
 
-type Event = CustomerArrives | CustomerBuys | CustomerWalksAway | AgentNudge
+@dataclass(frozen=True)
+class OwnerGoesBankrupt:
+    owner_id: str
+
+    def describe(self) -> str:
+        return f"{self.owner_id} goes bankrupt"
+
+
+type Event = CustomerArrives | CustomerBuys | CustomerWalksAway | AgentNudge | OwnerGoesBankrupt

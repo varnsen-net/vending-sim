@@ -61,7 +61,7 @@ class Sim:
         self.seq = itertools.count()
 
         self.mean_seconds_between_customers = 30.0
-        self.mean_seconds_between_nudges = 120.0
+        self.mean_seconds_between_nudges = 300.0
 
         # Each stream starts with one event. Handling it schedules the next.
         self.schedule_next_customer()
@@ -100,13 +100,15 @@ class Sim:
 
     def do_business(self, name: str) -> CustomerBuys | CustomerWalksAway:
         """Let a customer buy one item or walk away, and update the world to match."""
-        slot: Slot | None = choose_slot(self.world.slots.values(), self.rng)
+        slot: Slot | None = choose_slot(
+            self.world.slots.values(), self.world.products, self.rng
+        )
         if slot is None:
             return CustomerWalksAway(name)
 
         owner: Owner = self.world.owners[slot.owner_id]
         product: Product = self.world.products[slot.product_id]
-        owner.balance_cents += slot.price_cents
+        owner.balance_cents += slot.price_cents - product.cost_cents
         return CustomerBuys(
             name=name,
             item=product.name,

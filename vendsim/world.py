@@ -4,9 +4,15 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Product:
-    """Something that can be sold. The same product can be in many slots."""
+    """Something that can be sold. The same product can be in many slots.
+
+    value_cents is what it's worth to a typical customer. Priced at exactly that,
+    buying it is as appealing as walking away.
+    """
     id: str
     name: str
+    value_cents: int
+    cost_cents: int
 
 
 @dataclass
@@ -32,25 +38,28 @@ class World:
     slots: dict[str, Slot]
     owners: dict[str, Owner]
 
-    customer_names: tuple[str, ...] = ("Alice", "Bob", "Charlie", "Dina", "Eve")
+    customer_names: tuple[str, ...] = (
+        "Alice", "Bob", "Charlie", "Dina", "Eve", "Frank", "Grace",
+        "Heidi", "Ivan", "Judy", "Karl", "Liam", "Mallory", "Ned",
+    )
 
 
 def starting_world() -> World:
     """The world a run starts with. Edit this to try a different setup."""
     products = [
-        Product("cola", "Cola"),
-        Product("chips", "Chips"),
-        Product("candy-bar", "Candy bar"),
+        Product("cola", "Cola", value_cents=200, cost_cents=100),
+        Product("chips", "Chips", value_cents=175, cost_cents=100),
+        Product("candy-bar", "Candy bar", value_cents=150, cost_cents=100),
     ]
     slots = [
-        Slot("slot-1", owner_id="Kel Varnsen", product_id="cola", price_cents=185),
-        Slot("slot-2", owner_id="Kel Varnsen", product_id="candy-bar", price_cents=150),
-        Slot("slot-3", owner_id="Art Vandelay", product_id="cola", price_cents=200),
-        Slot("slot-4", owner_id="Art Vandelay", product_id="chips", price_cents=175),
+        Slot("slot-1", "Kel Varnsen", "cola", price_cents=185),
+        Slot("slot-2", "Kel Varnsen", "candy-bar", price_cents=150),
+        Slot("slot-3", "H.E. Pennypacker", "cola", price_cents=200),
+        Slot("slot-4", "H.E. Pennypacker", "chips", price_cents=175),
     ]
     owners = [
         Owner("Kel Varnsen", balance_cents=0),
-        Owner("Art Vandelay", balance_cents=0),
+        Owner("H.E. Pennypacker", balance_cents=0),
     ]
     return World(
         products={p.id: p for p in products},

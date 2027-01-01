@@ -10,10 +10,10 @@ class Config:
     seed: int = 42
 
     # Sim seconds.
-    end_time: float = 600.0
+    end_time: float = 3000.0
 
     # Sim seconds per real second. 1.0 is real time.
-    speed: float = 600.0
+    speed: float = 1000.0
 
     # Real seconds between checks for due events. This doesn't affect event
     # timestamps, only how promptly events show up on screen.

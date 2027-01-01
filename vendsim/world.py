@@ -6,8 +6,8 @@ from dataclasses import dataclass
 class Product:
     """Something that can be sold. The same product can be in many slots.
 
-    value_cents is what it's worth to a typical customer. Priced at exactly that,
-    buying it is as appealing as walking away.
+    value_cents is what it's worth to the average customer. Priced at exactly that,
+    about half of customers would be willing to buy it.
     """
     id: str
     name: str
